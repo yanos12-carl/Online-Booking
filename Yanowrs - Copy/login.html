@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Philippine Tourism Explorer</title>
+    <meta name="description"
+        content="Sign in to PH Explorer to save trips, manage bookings, and explore Luzon, Visayas & Mindanao.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #eab308;
+            --accent: #e85d04;
+            --bg: #ffffff;
+            --card: rgba(255, 255, 255, 0.95);
+            --border: rgba(0, 0, 0, 0.08);
+            --shadow-card: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            --shadow-glow: 0 0 0 1px rgba(14, 165, 233, 0.2);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --muted-fg: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(14, 165, 233, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-phone {
+            color: var(--muted-fg);
+            font-size: 0.875rem;
+            margin-right: 1rem;
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.3);
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Enhanced Hero */
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 120px 2rem 4rem;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.2) 50%, transparent 100%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            max-width: 450px;
+            margin: 0 auto;
+            z-index: 2;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            color: white;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .hero-desc {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.125rem;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius);
+            backdrop-filter: blur(20px);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Enhanced Auth Form */
+        .auth-form {
+            background: var(--card);
+            backdrop-filter: blur(30px);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-form::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-input.error {
+            border-color: var(--error);
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted-fg);
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: right;
+            color: var(--primary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-dark);
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.125rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-full:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.4);
+        }
+
+        .btn-full:active {
+            transform: translateY(0);
+        }
+
+        .btn-full.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .btn-full.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Auth Switch */
+        .auth-switch {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        .link-button {
+            background: none;
+            color: var(--primary);
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 1em;
+        }
+
+        /* Trust Badges */
+        .trust-badges {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2.5rem;
+        }
+
+        .trust-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .trust-badge:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 120px;
+            right: 2rem;
+            padding: 1.25rem 1.5rem;
+            border-radius: var(--radius);
+            color: white;
+            font-weight: 600;
+            box-shadow: var(--shadow-card);
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 10000;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--error);
+        }
+
+        .toast.info {
+            background: var(--primary);
+        }
+
+        .toast-desc {
+            font-weight: 400;
+            margin-top: 0.25rem;
+            opacity: 0.9;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 300px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(30px);
+            transition: right 0.4s ease;
+            z-index: 999;
+            padding: 6rem 2rem 2rem;
+        }
+
+        .mobile-menu.open {
+            right: 0;
+        }
+
+        .mobile-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 1rem 0;
+            border: none;
+            background: none;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-inner {
+                padding: 0 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .nav-phone {
+                display: none;
+            }
+
+            .hero {
+                padding: 100px 1rem 2rem;
+                text-align: center;
+            }
+
+            .hero-content {
+                max-width: 100%;
+            }
+
+            .auth-form {
+                padding: 2rem 1.5rem;
+                margin: 0 1rem;
+            }
+
+            .toast {
+                right: 1rem;
+                top: 100px;
+                left: 1rem;
+                max-width: none;
+            }
+
+            .mobile-menu {
+                width: 100%;
+                right: -100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-content h1 {
+                font-size: 2.25rem;
+            }
+
+            .auth-form {
+                padding: 1.5rem;
+                margin: 0 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Enhanced Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <button class="nav-logo" onclick="window.location.href='index.html'">
+                <div class="nav-logo-icon">🌴</div>
+                <div>
+                    <div class="nav-logo-text">PH Explorer</div>
+                    <div class="nav-logo-sub">Philippines</div>
+                </div>
+            </button>
+            <div class="nav-links">
+                <button class="nav-link"
+                    onclick="window.location.href='index.html#hero'">Home</button>
+                <button class="nav-link"
+                    onclick="window.location.href='index.html#regions'">Destinations</button>
+            </div>
+            <div class="nav-right">
+                <span class="nav-phone"><i class="fas fa-phone"></i> +63 912 345 6789</span>
+                <button class="nav-cta" onclick="scrollToLogin()">Login ›</button>
+                <button class="hamburger" onclick="toggleMobile()">
+                    <i class="fas fa-bars" id="menuIcon"></i>
+                    <i class="fas fa-times" id="closeIcon" style="display:none"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-inner">
+            <button class="mobile-link" onclick="scrollToLogin()">Login <span>›</span></button>
+            <button class="mobile-link"
+                onclick="window.location.href='index.html#regions'">Destinations
+                <span>›</span></button>
+            <button class="mobile-link" onclick="window.location.href='index.html'">Explore
+                Now <span>›</span></button>
+        </div>
+    </div>
+
+    <!-- Enhanced Hero Login -->
+    <section class="hero" id="loginHero">
+        <img class="hero-bg"
+            src="https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=1920&q=80&auto=format&fit=crop"
+            alt="Stunning Philippine islands with crystal clear waters" loading="eager">
+        <div class="hero-overlay"></div>
+        <div class="hero-content login-hero-content">
+            <p class="hero-label"><i class="fas fa-arrow-left"></i> Welcome Back</p>
+            <h1>Sign In to Your<br>PH Explorer Account</h1>
+            <p class="hero-desc">Access your saved trips, booking history, and enjoy faster checkout across Luzon,
+                Visayas & Mindanao.</p>
+
+            <div class="mode-toggle">
+                <button class="mode-btn active" onclick="setAuthMode('login')">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="mode-btn" onclick="setAuthMode('register')">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+            </div>
+
+            <form class="auth-form" id="loginForm" onsubmit="handleAuth(event)">
+                <div class="form-group" id="nameGroup" style="display: none;">
+                    <label><i class="fas fa-user"></i> Full Name *</label>
+                    <input class="form-input" id="authName" placeholder="Enter your full name" autocomplete="name">
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email Address *</label>
+                    <input class="form-input" id="authEmail" type="email" placeholder="you@email.com" required
+                        autocomplete="email">
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password *</label>
+                    <input class="form-input" id="authPassword" type="password" placeholder="Enter your password"
+                        required autocomplete="current-password">
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+                <div class="form-group" id="confirmGroup" style="display: none;">
+                    <label><i class="fas fa-lock"></i> Confirm Password *</label>
+                    <input class="form-input" id="authConfirmPassword" type="password"
+                        placeholder="Confirm your password" autocomplete="new-password">
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+                <a href="#" class="forgot-link" onclick="handleForgotPassword(); return false;">
+                    <i class="fas fa-key"></i> Forgot password?
+                </a>
+                <button type="submit" class="btn-full" id="authSubmitBtn">
+                    <i class="fas fa-rocket"></i> Sign In to Explore
+                </button>
+            </form>
+
+            <div class="auth-switch" id="authSwitch">
+                Don't have an account? <button type="button" class="link-button"
+                    onclick="setAuthMode('register')">Create one now</button>
+            </div>
+
+            <div class="trust-badges">
+                <div class="trust-badge">
+                    <i class="fas fa-award"></i> DOT Accredited
+                </div>
+                <div class="trust-badge">
+                    <i class="fas fa-shield-alt"></i> 100% Secure
+                </div>
+                <div class="trust-badge">
+                    <i class="fas fa-gift"></i> Always Free
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Enhanced authentication system with validation and better UX
+        class AuthManager {
+            constructor() {
+                this.users = [];
+                this.currentUser = null;
+                this.currentMode = 'login';
+                this.init();
+            }
+
+            init() {
+                this.loadUsers();
+                this.loadCurrentUser();
+                if (this.currentUser) {
+                    setTimeout(() => {
+                        this.redirectToMain();
+                    }, 100);
+                }
+                this.attachEventListeners();
+            }
+
+            loadUsers() {
+                const saved = localStorage.getItem('phexplorer-users') || '[]';
+                this.users = JSON.parse(saved);
+            }
+
+            saveUsers() {
+                localStorage.setItem('phexplorer-users', JSON.stringify(this.users));
+            }
+
+            getUserByEmail(email) {
+                return this.users.find(u => u.email.toLowerCase() === email.toLowerCase().trim());
+            }
+
+            setCurrentUser(user) {
+                this.currentUser = user;
+                if (user) {
+                    localStorage.setItem('phexplorer-current-user', user.id);
+                } else {
+                    localStorage.removeItem('phexplorer-current-user');
+                }
+            }
+
+            loadCurrentUser() {
+                const id = localStorage.getItem('phexplorer-current-user');
+                this.currentUser = id ? this.users.find(u => u.id === id) : null;
+            }
+
+            validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+
+            validatePassword(password) {
+                return password.length >= 6;
+            }
+
+            async handleAuth(e) {
+                e.preventDefault();
+
+                const submitBtn = document.getElementById('authSubmitBtn');
+                const wasLoading = submitBtn.classList.contains('loading');
+
+                if (wasLoading) return;
+
+                try {
+                    submitBtn.classList.add('loading');
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+                    const name = document.getElementById('authName').value.trim();
+                    const email = document.getElementById('authEmail').value.trim();
+                    const password = document.getElementById('authPassword').value;
+                    const confirmPassword = document.getElementById('authConfirmPassword').value;
+
+                    // Clear previous errors
+                    document.querySelectorAll('.form-input').forEach(input => input.classList.remove('error'));
+
+                    // Validation
+                    if (!email) {
+                        this.showError('Email is required', 'authEmail');
+                        return;
+                    }
+
+                    if (!this.validateEmail(email)) {
+                        this.showError('Please enter a valid email address', 'authEmail');
+                        return;
+                    }
+
+                    if (!password) {
+                        this.showError('Password is required', 'authPassword');
+                        return;
+                    }
+
+                    if (!this.validatePassword(password)) {
+                        this.showError('Password must be at least 6 characters', 'authPassword');
+                        return;
+                    }
+
+                    if (this.currentMode === 'register') {
+                        if (!name) {
+                            this.showError('Full name is required', 'authName');
+                            return;
+                        }
+
+                        if (password !== confirmPassword) {
+                            this.showError('Passwords do not match', 'authConfirmPassword');
+                            return;
+                        }
+
+                        if (this.getUserByEmail(email)) {
+                            this.showError('Account already exists with this email');
+                            return;
+                        }
+
+                        // Create new user
+                        const user = {
+                            id: Date.now().toString(),
+                            name: name,
+                            email: email.toLowerCase(),
+                            password: this.hashPassword(password), // Simple hash for demo
+                            savedTrips: [],
+                            bookingHistory: [],
+                            joinedAt: new Date().toISOString()
+                        };
+
+                        this.users.push(user);
+                        this.saveUsers();
+                        this.setCurrentUser(user);
+
+                        this.showToast(`Welcome, ${name.split(' ')[0]}! 🎉`, 'Account created successfully. Redirecting...', 'success');
+
+                        setTimeout(() => this.redirectToMain(), 2000);
+                        return;
+                    }
+
+                    // Login
+                    const user = this.getUserByEmail(email);
+                    if (!user || user.password !== this.hashPassword(password)) {
+                        this.showError('Invalid email or password');
+                        return;
+                    }
+
+                    this.setCurrentUser(user);
+                    this.showToast(`Welcome back, ${user.name.split(' ')[0]}! 👋`, 'Redirecting to dashboard...', 'success');
+                    setTimeout(() => this.redirectToMain(), 1500);
+
+                } catch (error) {
+                    this.showToast('Something went wrong. Please try again.', '', 'error');
+                } finally {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.innerHTML = this.currentMode === 'register'
+                        ? '<i class="fas fa-user-plus"></i> Create Account'
+                        : '<i class="fas fa-rocket"></i> Sign In to Explore';
+                }
+            }
+
+            hashPassword(password) {
+                // Simple hash for demo purposes (use proper hashing in production)
+                return btoa(password);
+            }
+
+            showError(message, inputId = null) {
+                this.showToast(message, '', 'error');
+                if (inputId) {
+                    document.getElementById(inputId).classList.add('error');
+                    document.getElementById(inputId).focus();
+                }
+            }
+
+            showToast(title, desc = '', type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <strong>${title}</strong>
+                    ${desc ? `<div class="toast-desc">${desc}</div>` : ''}
+                `;
+                document.body.appendChild(toast);
+
+                // Trigger animation
+                requestAnimationFrame(() => toast.classList.add('show'));
+
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 400);
+                }, 4500);
+            }
+
+            redirectToMain() {
+                window.location.href = 'index.html';
+            }
+
+            handleForgotPassword() {
+                const email = document.getElementById('authEmail').value.trim();
+                if (!email) {
+                    this.showToast('Please enter your email first', '', 'error');
+                    document.getElementById('authEmail').focus();
+                    return;
+                }
+                this.showToast('✅ Password reset link sent!', `Check your inbox at ${email}`, 'success');
+            }
+
+            setMode(mode) {
+                this.currentMode = mode;
+
+                // Update mode buttons
+                document.querySelectorAll('.mode-btn').forEach((btn, index) => {
+                    const isActive = btn.textContent.trim().toLowerCase().includes(mode);
+                    btn.classList.toggle('active', isActive);
+                });
+
+                // Show/hide fields
+                document.getElementById('nameGroup').style.display = mode === 'register' ? 'block' : 'none';
+                document.getElementById('confirmGroup').style.display = mode === 'register' ? 'block' : 'none';
+
+                // Update form
+                document.getElementById('loginForm').dataset.mode = mode;
+                const submitBtn = document.getElementById('authSubmitBtn');
+                submitBtn.innerHTML = mode === 'register'
+                    ? '<i class="fas fa-user-plus"></i> Create Account'
+                    : '<i class="fas fa-rocket"></i> Sign In to Explore';
+
+                // Update switch text
+                const switchText = document.getElementById('authSwitch');
+                switchText.innerHTML = mode === 'register'
+                    ? 'Already have an account? <button type="button" class="link-button" onclick="authManager.setMode(\'login\')">Login here</button>'
+                    : "Don't have an account? <button type=\"button\" class=\"link-button\" onclick=\"authManager.setMode(\'register\')\">Create one now</button>";
+
+                // Clear form
+                document.querySelectorAll('.form-input').forEach(input => {
+                    input.value = '';
+                    input.classList.remove('error');
+                });
+            }
+
+            attachEventListeners() {
+                // Enter key support
+                document.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && e.target.classList.contains('form-input')) {
+                        document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+                    }
+                });
+
+                // Password visibility toggle
+                document.querySelectorAll('.form-input[type="password"]').forEach(input => {
+                    input.addEventListener('focus', () => {
+                        const icon = input.nextElementSibling;
+                        if (icon && icon.classList.contains('input-icon')) {
+                            icon.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                        }
+                    });
+                });
+            }
+        }
+
+        // Global functions
+        const authManager = new AuthManager();
+
+        function scrollToLogin() {
+            document.getElementById('loginHero').scrollIntoView({
+                behavior: 'smooth'
+            });
+            document.getElementById('authEmail').focus();
+        }
+
+        function toggleMobile() {
+            const menu = document.getElementById('mobileMenu');
+            const menuIcon = document.getElementById('menuIcon');
+            const closeIcon = document.getElementById('closeIcon');
+
+            menu.classList.toggle('open');
+            menuIcon.style.display = menu.classList.contains('open') ? 'none' : 'block';
+            closeIcon.style.display = menu.classList.contains('open') ? 'block' : 'none';
+        }
+
+        function setAuthMode(mode) {
+            authManager.setMode(mode);
+        }
+
+        function handleAuth(event) {
+            authManager.handleAuth(event);
+        }
+
+        function handleForgotPassword() {
+            authManager.handleForgotPassword();
+        }
+
+        // Auto-hide mobile menu on route change
+        window.addEventListener('beforeunload', () => {
+            document.getElementById('mobileMenu').classList.remove('open');
+        });
+
+        // PWA-like enhancements
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js');
+            });
+        }
+
+        // Enhanced form interactions
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animate elements on scroll
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.trust-badge').forEach(el => {
+                el.style.animation = 'slideUp 0.6s ease-out forwards';
+                el.style.animationDelay = Math.random() * 0.3 + 's';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PH Explorer — Philippine Tourism</title>
+    <meta name="description"
+        content="Explore Luzon, Visayas & Mindanao. Save trips, manage bookings, and discover top attractions in the Philippines.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <nav class="navbar transparent" id="navbar">
+        <div class="nav-inner">
+            <button class="nav-logo" onclick="scrollToSection('hero')">
+                <div class="nav-logo-icon">🌴</div>
+                <div>
+                    <div class="nav-logo-text">PH Explorer</div>
+                    <div class="nav-logo-sub">Philippines</div>
+                </div>
+            </button>
+            <div class="nav-links" id="navLinks">
+                <button class="nav-link active" data-section="hero" onclick="scrollToSection('hero')">Home</button>
+                <button class="nav-link" data-section="regions"
+                    onclick="scrollToSection('regions')">Destinations</button>
+                <button class="nav-link" data-section="hotels" onclick="scrollToSection('hotels')">Hotels</button>
+                <button class="nav-link" data-section="search" onclick="scrollToSection('search')">Search</button>
+                <button class="nav-link" data-section="about" onclick="scrollToSection('about')">About</button>
+                <button class="nav-link" data-section="contact" onclick="scrollToSection('contact')">Contact</button>
+            </div>
+            <div class="nav-right">
+                <span class="nav-phone">📞 +63 912 345 6789</span>
+                <div id="accountActions" style="display:flex;gap:10px;align-items:center">
+                    <button class="nav-link" onclick="openAuthModal('login')">Login</button>
+                </div>
+                <div id="profileMenu" style="display:none;position:relative;align-items:center;gap:10px;">
+                    <button class="nav-profile" id="profileBtn" onclick="toggleProfileDropdown()">👤</button>
+                    <div id="profileDropdown" class="profile-dropdown"
+                        style="display:none;position:absolute;right:0;top:52px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-card);min-width:200px;">
+                        <button class="mobile-link" onclick="showProfile();">My Profile</button>
+                        <button class="mobile-link" onclick="openAccountPanel('saved');">Saved Trips</button>
+                        <button class="mobile-link" onclick="openAccountPanel('history');">Booking History</button>
+                        <button
+                            class="m                                                                                                                                                                                                                            obile-link"
+                            onclick="logoutUser()">Log Out</button>
+                    </div>
+                </div>
+                <button class="nav-link" id="profilePageBtn" style="display:none"
+                    onclick="showProfile()">Profile</button>
+                <button class="nav-link" id="themeToggle" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+                <button class="nav-cta" id="bookNowBtn" onclick="scrollToSection('contact')">Book Now ›</button>
+                <button class="hamburger" onclick="toggleMobile()">
+                    <svg id="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12h18M3 6h18M3 18h18" />
+                    </svg>
+                    <svg id="closeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="display:none">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-inner">
+            <button class="mobile-link" onclick="scrollToSection('hero');toggleMobile()">Home <span>›</span></button>
+            <button class="mobile-link" onclick="scrollToSection('regions');toggleMobile()">Destinations
+                <span>›</span></button>
+            <button class="mobile-link" onclick="scrollToSection('hotels');toggleMobile()">Hotels
+                <span>›</span></button>
+            <button class="mobile-link" onclick="scrollToSection('search');toggleMobile()">Search
+                <span>›</span></button>
+            <button class="mobile-link" onclick="scrollToSection('about');toggleMobile()">About <span>›</span></button>
+            <button class="mobile-link" onclick="scrollToSection('contact');toggleMobile()">Contact
+                <span>›</span></button>
+            <div id="mobileAccountActions"></div>
+        </div>
+    </div>
+
+    <div class="main-view" id="mainView">
+        <section class="hero" id="hero">
+            <img class="hero-bg"
+                src="https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=1920&q=80&auto=format&fit=crop"
+                alt="Philippine islands aerial view">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <p class="hero-label">Discover the Philippines</p>
+                <h1>Explore Luzon, Visayas & Mindanao</h1>
+                <p class="hero-desc">From ancient rice terraces to pristine beaches and enchanted rivers — your
+                    Philippine adventure awaits.</p>
+                <button class="hero-btn" onclick="scrollToSection('regions')">Start Exploring</button>
+            </div>
+        </section>
+
+        <section class="section" id="regions">
+            <div class="container">
+                <p class="section-label">Destinations</p>
+                <h2 class="section-title">Explore the best Philippine regions</h2>
+                <p class="section-desc">Choose a region to view attractions, hotels, and curated itineraries.</p>
+                <div class="region-grid" id="regionGrid"></div>
+            </div>
+        </section>
+
+        <section class="section" id="hotels">
+            <div class="container">
+                <p class="section-label">Accommodations</p>
+                <h2 class="section-title">Find your perfect hotel</h2>
+                <p class="section-desc">Browse our curated selection of 9 premium hotels across Luzon, Visayas, and
+                    Mindanao.</p>
+
+                <div class="search-bar-wrap">
+                    <input class="search-bar" id="hotelSearchInput" type="search"
+                        placeholder="Search hotels by name or location" oninput="filterHotels()">
+                    <span class="search-icon">🏨</span>
+                    <button class="filter-toggle" onclick="toggleHotelFilters()">Filters</button>
+                </div>
+
+                <div class="filter-panel" id="hotelFilterPanel">
+                    <div class="filter-section">
+                        <label>Region</label>
+                        <div class="filter-row" id="hotelRegionFilters"></div>
+                    </div>
+                    <div class="filter-section">
+                        <label>Rating</label>
+                        <div class="filter-row" id="hotelRatingFilters"></div>
+                    </div>
+                    <div class="filter-section">
+                        <label id="hotelPriceLabel">Price per Night: ₱0 — ₱15,000</label>
+                        <div class="price-range">
+                            <input id="hotelPriceSlider" type="range" min="0" max="3000" value="3000"
+                                oninput="filterHotels()">
+                            <span id="hotelPriceMax">₱3,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="results-count" id="hotelsResultsCount">0 hotels found</p>
+                <div class="hotels-grid" id="hotelsGrid"></div>
+            </div>
+        </section>
+
+        <section class="section" id="search">
+            <div class="container">
+                <p class="section-label">Search</p>
+                <h2 class="section-title">Find your next adventure</h2>
+                <p class="section-desc">Search attractions, filter by region, price, and rating, then book with just a
+                    few clicks.</p>
+
+                <div class="search-bar-wrap">
+                    <input class="search-bar" id="searchInput" type="search"
+                        placeholder="Search attractions or locations" oninput="filterAttractions()">
+                    <span class="search-icon">🔎</span>
+                    <button class="filter-toggle" onclick="toggleFilters()">Filters</button>
+                </div>
+
+                <div class="filter-panel" id="filterPanel">
+                    <div class="filter-section">
+                        <label>Region</label>
+                        <div class="filter-row" id="regionFilters"></div>
+                    </div>
+                    <div class="filter-section">
+                        <label>Rating</label>
+                        <div class="filter-row" id="ratingFilters"></div>
+                    </div>
+                    <div class="filter-section">
+                        <label id="priceLabel">Price Range: ₱0 — ₱10,000</label>
+                        <div class="price-range">
+                            <input id="priceSlider" type="range" min="0" max="2000" value="2000"
+                                oninput="filterAttractions()">
+                            <span id="priceMax">₱2,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="results-count" id="resultsCount">0 attractions found</p>
+                <div class="attractions-grid" id="attractionsGrid"></div>
+            </div>
+        </section>
+
+        <section class="section bg-card-section" id="about">
+            <div class="container">
+                <p class="section-label">About</p>
+                <h2 class="section-title">Plan your perfect getaway</h2>
+                <p class="section-desc">Save trips, view your booking history, and discover the best attractions across
+                    the islands.</p>
+            </div>
+        </section>
+
+        <section class="section contact-bg" id="contact">
+            <div class="container">
+                <p class="section-label">Contact</p>
+                <h2 class="section-title">Get in touch</h2>
+                <p class="section-desc">Have questions or need help planning your trip? Send us a message and we’ll
+                    reply within 24 hours.</p>
+                <div class="contact-form">
+                    <form onsubmit="handleContact(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input class="form-input" id="cName" type="text" placeholder="Your name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input class="form-input" id="cEmail" type="email" placeholder="Your email">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input class="form-input" id="cSubject" type="text" placeholder="Subject">
+                        </div>
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea class="form-input" id="cMessage" placeholder="Write your message"></textarea>
+                        </div>
+                        <button type="submit" class="btn-full">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="region-detail" id="regionDetail">
+        <div id="detailContent"></div>
+    </div>
+
+    <div class="hotel-detail" id="hotelDetail">
+        <div id="hotelDetailContent"></div>
+    </div>
+
+    <div class="attraction-detail" id="attractionDetail">
+        <div id="attractionDetailContent"></div>
+    </div>
+
+    <div class="profile-view" id="profileView" style="display:none;padding-top:100px;">
+        <div class="container">
+            <div class="profile-card">
+                <div class="profile-avatar" onclick="editProfile()">
+                    <img id="profilePic" src="" alt="Profile Picture"
+                        style="display:none;width:96px;height:96px;border-radius:24px;object-fit:cover;">
+                    <div id="defaultAvatar">👤</div>
+                    <input type="file" id="profilePicInput" accept="image/*" style="display:none"
+                        onchange="updateProfilePic()">
+                </div>
+                <div>
+                    <h1 id="profileName">Guest</h1>
+                    <p id="profileEmail">guest@example.com</p>
+                    <p>Member since 2026</p>
+                    <button class="btn-sm" onclick="editProfile()">Edit Profile</button>
+                </div>
+            </div>
+            <div class="profile-tabs">
+                <button class="profile-tab active" data-tab="trips" onclick="switchProfileTab('trips')">My
+                    Trips</button>
+                <button class="profile-tab" data-tab="favorites"
+                    onclick="switchProfileTab('favorites')">Favorites</button>
+                <button class="profile-tab" data-tab="bookings" onclick="switchProfileTab('bookings')">Bookings</button>
+                <button class="profile-tab" data-tab="settings" onclick="switchProfileTab('settings')">Settings</button>
+            </div>
+            <div class="profile-content">
+                <div id="tripsTab" class="profile-section active">
+                    <h2>My Trips</h2>
+                    <div id="tripsList"></div>
+                </div>
+                <div id="favoritesTab" class="profile-section">
+                    <h2>Favorites</h2>
+                    <div id="favoritesList"></div>
+                </div>
+                <div id="bookingsTab" class="profile-section">
+                    <h2>My Bookings (<span id="profileBookings">0</span>)</h2>
+                    <div class="bookings-list" id="bookingsList"></div>
+                </div>
+                <div id="settingsTab" class="profile-section">
+                    <h2>Settings</h2>
+                    <button class="btn-full" onclick="clearAllData()">Clear All Data</button>
+                    <button class="btn-full" onclick="downloadTrip()">Download My Trip</button>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button class="btn-sm"
+                    onclick="showSection('home'); setTimeout(() => scrollToSection('hero'), 100)">Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <div class="nav-logo-icon">🌴</div>
+                        <div>
+                            <div class="nav-logo-text">PH Explorer</div>
+                            <div class="nav-logo-sub">Philippines</div>
+                        </div>
+                    </div>
+                    <p>Discover the beauty of the Philippines. From Luzon to Mindanao, explore top attractions, book
+                        hotels, and plan your perfect getaway.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#hero">Home</a></li>
+                        <li><a href="#regions">Destinations</a></li>
+                        <li><a href="#search">Search</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="#contact">Help Center</a></li>
+                        <li><a href="#contact">Booking Support</a></li>
+                        <li><a href="#contact">Privacy Policy</a></li>
+                        <li><a href="#contact">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <p>📞 +63 912 345 6789</p>
+                    <p>📧 info@phexplorer.ph</p>
+                    <p>📍 Manila, Philippines</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 PH Explorer. All rights reserved.</p>
+                <div class="footer-social">
+                    <a href="#" title="Facebook">📘</a>
+                    <a href="#" title="Instagram">📷</a>
+                    <a href="#" title="Twitter">🐦</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="authModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeAuthModal()">✕</button>
+            <h2 id="authTitle">Login to PH Explorer</h2>
+            <p class="modal-sub" id="authSubtitle">Access saved trips, booking history, and faster checkout.</p>
+            <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                <div class="form-group" id="authNameGroup" style="display:none">
+                    <label>Full Name</label>
+                    <input class="form-input" id="authName" placeholder="Full Name">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input class="form-input" id="authEmail" type="email" placeholder="you@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input class="form-input" id="authPassword" type="password" placeholder="Password">
+                </div>
+                <div class="form-group" id="authConfirmGroup" style="display:none">
+                    <label>Confirm Password</label>
+                    <input class="form-input" id="authConfirmPassword" type="password" placeholder="Confirm Password">
+                </div>
+                <button type="submit" class="btn-full" id="authSubmitBtn">Login</button>
+            </form>
+            <p class="modal-sub" id="authSwitchText">Don't have an account? <button type="button" class="link-button"
+                    onclick="openAuthModal('register')">Register</button></p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeLoginModal()">✕</button>
+            <h2>Login</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input class="form-input" id="lEmail" type="email" placeholder="you@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input class="form-input" id="lPassword" type="password" placeholder="Password">
+                </div>
+                <button type="submit" class="btn-full">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="signupModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeSignupModal()">✕</button>
+            <h2>Register</h2>
+            <form id="signupForm" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input class="form-input" id="sName" type="text" placeholder="Full Name">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input class="form-input" id="sEmail" type="email" placeholder="you@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input class="form-input" id="sPassword" type="password" placeholder="Password">
+                </div>
+                <button type="submit" class="btn-full">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="accountModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeAccountPanel()">✕</button>
+            <div class="account-header">
+                <h2>My Account</h2>
+                <div>
+                    <button class="btn-sm account-tab active" data-tab="profile"
+                        onclick="openAccountPanel('profile')">Profile</button>
+                    <button class="btn-sm account-tab" data-tab="saved"
+                        onclick="openAccountPanel('saved')">Saved</button>
+                    <button class="btn-sm account-tab" data-tab="history"
+                        onclick="openAccountPanel('history')">History</button>
+                </div>
+            </div>
+            <div id="accountContent"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="bookingModal" onclick="closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h2 id="modalTitle">Book Attraction</h2>
+            <p class="modal-sub" id="modalItemName"></p>
+            <form onsubmit="handleBooking(event)">
+                <div class="form-group"><label>Full Name</label><input class="form-input" id="bName"
+                        placeholder="Juan Dela Cruz"></div>
+                <div class="form-group"><label>Email</label><input class="form-input" id="bEmail" type="email"
+                        placeholder="juan@email.com"></div>
+                <div class="form-group"><label id="bDateLabel">Visit Date</label><input class="form-input" id="bDate"
+                        type="date"></div>
+                <div class="form-group" id="bGuestsGroup">
+                    <label>Number of Guests</label>
+                    <input class="form-input" id="bGuests" type="number" min="1" value="1" oninput="updateTotal()">
+                    <p id="bGuestsCalc" style="font-size:12px;color:var(--muted-fg);margin-top:4px"></p>
+                </div>
+                <div class="form-group" id="bNightsGroup" style="display:none">
+                    <label>Number of Nights</label>
+                    <input class="form-input" id="bNights" type="number" min="1" value="1" oninput="updateTotal()">
+                    <p id="bNightsCalc" style="font-size:12px;color:var(--muted-fg);margin-top:4px"></p>
+                </div>
+                <button type="submit" class="btn-full">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="hotelBookingModal" onclick="closeHotelBookingModal()">
+        <div class="modal" onclick="event.stopPropagation()" style="max-height: 90vh; overflow-y: auto;">
+            <button class="modal-close" onclick="closeHotelBookingModal()">✕</button>
+            <h2>Book Hotel Room</h2>
+            <p class="modal-sub" id="hModalHotelName"></p>
+            <form onsubmit="handleHotelBooking(event)">
+                <div class="form-section-title">Select Room Type</div>
+                <div id="hotelRoomSelector"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;"></div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Check-in Date</label>
+                        <input class="form-input" id="hCheckIn" type="date">
+                    </div>
+                    <div class="form-group">
+                        <label>Check-out Date</label>
+                        <input class="form-input" id="hCheckOut" type="date">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Number of Rooms</label>
+                    <input class="form-input" id="hRoomCount" type="number" min="1" value="1"
+                        oninput="updateHotelTotal()">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Guest Name</label>
+                        <input class="form-input" id="hGuestName" placeholder="Full Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input class="form-input" id="hGuestEmail" type="email" placeholder="your@email.com">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Special Requests</label>
+                    <textarea class="form-input" id="hSpecialRequests" style="min-height: 80px;"
+                        placeholder="Any special requests or preferences?"></textarea>
+                </div>
+
+                <div class="price-summary">
+                    <div class="price-line">
+                        <span>Room Price per Night:</span>
+                        <span id="hPricePerNight">₱0</span>
+                    </div>
+                    <div class="price-line">
+                        <span>Number of Nights:</span>
+                        <span id="hNightsCount">0</span>
+                    </div>
+                    <div class="price-line">
+                        <span>Number of Rooms:</span>
+                        <span id="hRoomsCount">1</span>
+                    </div>
+                    <div class="price-line">
+                        <span>Subtotal:</span>
+                        <span id="hSubtotal">₱0</span>
+                    </div>
+                    <div class="price-line" style="opacity: 0.7;">
+                        <span>Taxes & Fees (12%):</span>
+                        <span id="hTaxes">₱0</span>
+                    </div>
+                    <div class="price-line"
+                        style="font-weight: 700; font-size: 1.1em; color: var(--primary); padding-top: 8px; border-top: 1px solid var(--border);">
+                        <span>Total Price:</span>
+                        <span id="hTotalPrice">₱0</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-full">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receiptModal" onclick="closeReceiptModal()">
+        <div class="receipt-modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeReceiptModal()">✕</button>
+            <div id="receiptContent" class="receipt-content">
+                <div class="receipt-header">
+                    <div class="receipt-logo">🇵🇭 PH Explorer</div>
+                    <div class="receipt-company">
+                        <p>123 Rizal Ave, Ermita, Manila 1000</p>
+                        <p>VAT TIN: 123-456-789-000</p>
+                    </div>
+                </div>
+                <div class="receipt-title">OFFICIAL RECEIPT</div>
+                <div class="receipt-ref">Ref: <span id="receiptRefId">PHX-XXXX</span></div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-info">
+                    <div class="receipt-row">
+                        <span class="receipt-label">Guest Name</span>
+                        <span class="receipt-value" id="receiptGuestName">—</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Email</span>
+                        <span class="receipt-value" id="receiptGuestEmail">—</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Booking Date</span>
+                        <span class="receipt-value" id="receiptBookingDate">—</span>
+                    </div>
+                </div>
+                <div class="receipt-divider"></div>
+                <table class="receipt-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th style="text-align:center">Qty</th>
+                            <th style="text-align:right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receiptItems">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+                <div class="receipt-divider"></div>
+                <div class="receipt-totals">
+                    <div class="receipt-total-row">
+                        <span>Subtotal (VAT-exclusive)</span>
+                        <span id="receiptSubtotal">₱0</span>
+                    </div>
+                    <div class="receipt-total-row">
+                        <span>VAT 12%</span>
+                        <span id="receiptVat">₱0</span>
+                    </div>
+                    <div class="receipt-total-row grand">
+                        <span>Grand Total</span>
+                        <span id="receiptGrandTotal">₱0</span>
+                    </div>
+                </div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-footer">
+                    <p class="receipt-badge">DOT Accredited · Official Receipt</p>
+                    <p class="receipt-thanks">Thank you for choosing PH Explorer! We hope you enjoy your Philippine
+                        adventure.</p>
+                </div>
+            </div>
+            <div class="receipt-actions">
+                <button class="receipt-btn receipt-btn-print" onclick="printReceipt()">
+                    <span>🖨️</span> Print
+                </button>
+                <button class="receipt-btn receipt-btn-download" onclick="downloadReceiptPDF()">
+                    <span>⬇️</span> Download PDF
+                </button>
+                <button class="receipt-btn receipt-btn-close" onclick="closeReceiptModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

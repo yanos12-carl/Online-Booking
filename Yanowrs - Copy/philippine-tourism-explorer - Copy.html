@@ -1,0 +1,385 @@
+<div class="hero-overlay"></div>
+<div class="hero-content login-hero-content">
+  <p class="hero-label"><i class="fas fa-arrow-left"></i> Welcome Back</p>
+  <h1>Sign In to Your<br>PH Explorer Account</h1>
+  <p class="hero-desc">Access your saved trips, booking history, and enjoy faster checkout across Luzon, Visayas &
+    Mindanao.</p>
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setAuthMode('login')">
+      <i class="fas fa-sign-in-alt"></i> Login
+    </button>
+    <button class="mode-btn" onclick="setAuthMode('register')">
+      <i class="fas fa-user-plus"></i> Register
+    </button>
+  </div>
+
+  <form class="auth-form" id="loginForm" onsubmit="handleAuth(event)">
+    <div class="form-group" id="nameGroup" style="display: none;">
+      <label><i class="fas fa-user"></i> Full Name *</label>
+      <input class="form-input" id="authName" placeholder="Enter your full name" autocomplete="name">
+      <i class="fas fa-user input-icon"></i>
+    </div>
+    <div class="form-group">
+      <label><i class="fas fa-envelope"></i> Email Address *</label>
+      <input class="form-input" id="authEmail" type="email" placeholder="you@email.com" required autocomplete="email">
+      <i class="fas fa-envelope input-icon"></i>
+    </div>
+    <div class="form-group">
+      <label><i class="fas fa-lock"></i> Password *</label>
+      <input class="form-input" id="authPassword" type="password" placeholder="Enter your password" required
+        autocomplete="current-password">
+      <i class="fas fa-lock input-icon"></i>
+    </div>
+    <div class="form-group" id="confirmGroup" style="display: none;">
+      <label><i class="fas fa-lock"></i> Confirm Password *</label>
+      <input class="form-input" id="authConfirmPassword" type="password" placeholder="Confirm your password"
+        autocomplete="new-password">
+      <i class="fas fa-lock input-icon"></i>
+    </div>
+    <a href="#" class="forgot-link" onclick="handleForgotPassword(); return false;">
+      <i class="fas fa-key"></i> Forgot password?
+    </a>
+    <button type="submit" class="btn-full" id="authSubmitBtn">
+      <i class="fas fa-rocket"></i> Sign In to Explore
+    </button>
+  </form>
+
+  <div class="auth-switch" id="authSwitch">
+    Don't have an account? <button type="button" class="link-button" onclick="setAuthMode('register')">Create one
+      now</button>
+  </div>
+
+  <div class="trust-badges">
+    <div class="trust-badge">
+      <i class="fas fa-award"></i> DOT Accredited
+    </div>
+    <div class="trust-badge">
+      <i class="fas fa-shield-alt"></i> 100% Secure
+    </div>
+    <div class="trust-badge">
+      <i class="fas fa-gift"></i> Always Free
+    </div>
+  </div>
+</div>
+</section>
+
+<script>
+  // Enhanced authentication system with validation and better UX
+  class AuthManager {
+    constructor() {
+      this.users = [];
+      this.currentUser = null;
+      this.currentMode = 'login';
+      this.init();
+    }
+
+    init() {
+      this.loadUsers();
+      this.loadCurrentUser();
+      if (this.currentUser) {
+        setTimeout(() => {
+          this.redirectToMain();
+        }, 100);
+      }
+      this.attachEventListeners();
+    }
+
+    loadUsers() {
+      const saved = localStorage.getItem('phexplorer-users') || '[]';
+      this.users = JSON.parse(saved);
+    }
+
+    saveUsers() {
+      localStorage.setItem('phexplorer-users', JSON.stringify(this.users));
+    }
+
+    getUserByEmail(email) {
+      return this.users.find(u => u.email.toLowerCase() === email.toLowerCase().trim());
+    }
+
+    setCurrentUser(user) {
+      this.currentUser = user;
+      if (user) {
+        localStorage.setItem('phexplorer-current-user', user.id);
+      } else {
+        localStorage.removeItem('phexplorer-current-user');
+      }
+    }
+
+    loadCurrentUser() {
+      const id = localStorage.getItem('phexplorer-current-user');
+      this.currentUser = id ? this.users.find(u => u.id === id) : null;
+    }
+
+    validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+
+    validatePassword(password) {
+      return password.length >= 6;
+    }
+
+    async handleAuth(e) {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const wasLoading = submitBtn.classList.contains('loading');
+
+      if (wasLoading) return;
+
+      try {
+        submitBtn.classList.add('loading');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+        const name = document.getElementById('authName').value.trim();
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        const confirmPassword = document.getElementById('authConfirmPassword').value;
+
+        // Clear previous errors
+        document.querySelectorAll('.form-input').forEach(input => input.classList.remove('error'));
+
+        // Validation
+        if (!email) {
+          this.showError('Email is required', 'authEmail');
+          return;
+        }
+
+        if (!this.validateEmail(email)) {
+          this.showError('Please enter a valid email address', 'authEmail');
+          return;
+        }
+
+        if (!password) {
+          this.showError('Password is required', 'authPassword');
+          return;
+        }
+
+        if (!this.validatePassword(password)) {
+          this.showError('Password must be at least 6 characters', 'authPassword');
+          return;
+        }
+
+        if (this.currentMode === 'register') {
+          if (!name) {
+            this.showError('Full name is required', 'authName');
+            return;
+          }
+
+          if (password !== confirmPassword) {
+            this.showError('Passwords do not match', 'authConfirmPassword');
+            return;
+          }
+
+          if (this.getUserByEmail(email)) {
+            this.showError('Account already exists with this email');
+            return;
+          }
+
+          // Create new user
+          const user = {
+            id: Date.now().toString(),
+            name: name,
+            email: email.toLowerCase(),
+            password: this.hashPassword(password), // Simple hash for demo
+            savedTrips: [],
+            bookingHistory: [],
+            joinedAt: new Date().toISOString()
+          };
+
+          this.users.push(user);
+          this.saveUsers();
+          this.setCurrentUser(user);
+
+          this.showToast(`Welcome, ${name.split(' ')[0]}! 🎉`, 'Account created successfully. Redirecting...', 'success');
+
+          setTimeout(() => this.redirectToMain(), 2000);
+          return;
+        }
+
+        // Login
+        const user = this.getUserByEmail(email);
+        if (!user || user.password !== this.hashPassword(password)) {
+          this.showError('Invalid email or password');
+          return;
+        }
+
+        this.setCurrentUser(user);
+        this.showToast(`Welcome back, ${user.name.split(' ')[0]}! 👋`, 'Redirecting to dashboard...', 'success');
+        setTimeout(() => this.redirectToMain(), 1500);
+
+      } catch (error) {
+        this.showToast('Something went wrong. Please try again.', '', 'error');
+      } finally {
+        submitBtn.classList.remove('loading');
+        submitBtn.innerHTML = this.currentMode === 'register'
+          ? '<i class="fas fa-user-plus"></i> Create Account'
+          : '<i class="fas fa-rocket"></i> Sign In to Explore';
+      }
+    }
+
+    hashPassword(password) {
+      // Simple hash for demo purposes (use proper hashing in production)
+      return btoa(password);
+    }
+
+    showError(message, inputId = null) {
+      this.showToast(message, '', 'error');
+      if (inputId) {
+        document.getElementById(inputId).classList.add('error');
+        document.getElementById(inputId).focus();
+      }
+    }
+
+    showToast(title, desc = '', type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+                    <strong>${title}</strong>
+                    ${desc ? `<div class="toast-desc">${desc}</div>` : ''}
+                `;
+      document.body.appendChild(toast);
+
+      // Trigger animation
+      requestAnimationFrame(() => toast.classList.add('show'));
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 400);
+      }, 4500);
+    }
+
+    redirectToMain() {
+      window.location.href = 'philippine-tourism-explorer - Copy.html';
+    }
+
+    handleForgotPassword() {
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email) {
+        this.showToast('Please enter your email first', '', 'error');
+        document.getElementById('authEmail').focus();
+        return;
+      }
+      this.showToast('✅ Password reset link sent!', `Check your inbox at ${email}`, 'success');
+    }
+
+    setMode(mode) {
+      this.currentMode = mode;
+
+      // Update mode buttons
+      document.querySelectorAll('.mode-btn').forEach((btn, index) => {
+        const isActive = btn.textContent.trim().toLowerCase().includes(mode);
+        btn.classList.toggle('active', isActive);
+      });
+
+      // Show/hide fields
+      document.getElementById('nameGroup').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('confirmGroup').style.display = mode === 'register' ? 'block' : 'none';
+
+      // Update form
+      document.getElementById('loginForm').dataset.mode = mode;
+      const submitBtn = document.getElementById('authSubmitBtn');
+      submitBtn.innerHTML = mode === 'register'
+        ? '<i class="fas fa-user-plus"></i> Create Account'
+        : '<i class="fas fa-rocket"></i> Sign In to Explore';
+
+      // Update switch text
+      const switchText = document.getElementById('authSwitch');
+      switchText.innerHTML = mode === 'register'
+        ? 'Already have an account? <button type="button" class="link-button" onclick="authManager.setMode(\'login\')">Login here</button>'
+        : "Don't have an account? <button type=\"button\" class=\"link-button\" onclick=\"authManager.setMode(\'register\')\">Create one now</button>";
+
+      // Clear form
+      document.querySelectorAll('.form-input').forEach(input => {
+        input.value = '';
+        input.classList.remove('error');
+      });
+    }
+
+    attachEventListeners() {
+      // Enter key support
+      document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && e.target.classList.contains('form-input')) {
+          document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+        }
+      });
+
+      // Password visibility toggle
+      document.querySelectorAll('.form-input[type="password"]').forEach(input => {
+        input.addEventListener('focus', () => {
+          const icon = input.nextElementSibling;
+          if (icon && icon.classList.contains('input-icon')) {
+            icon.innerHTML = '<i class="fas fa-eye-slash"></i>';
+          }
+        });
+      });
+    }
+  }
+
+  // Global functions
+  const authManager = new AuthManager();
+
+  function scrollToLogin() {
+    document.getElementById('loginHero').scrollIntoView({
+      behavior: 'smooth'
+    });
+    document.getElementById('authEmail').focus();
+  }
+
+  function toggleMobile() {
+    const menu = document.getElementById('mobileMenu');
+    const menuIcon = document.getElementById('menuIcon');
+    const closeIcon = document.getElementById('closeIcon');
+
+    menu.classList.toggle('open');
+    menuIcon.style.display = menu.classList.contains('open') ? 'none' : 'block';
+    closeIcon.style.display = menu.classList.contains('open') ? 'block' : 'none';
+  }
+
+  function setAuthMode(mode) {
+    authManager.setMode(mode);
+  }
+
+  function handleAuth(event) {
+    authManager.handleAuth(event);
+  }
+
+  function handleForgotPassword() {
+    authManager.handleForgotPassword();
+  }
+
+  // Auto-hide mobile menu on route change
+  window.addEventListener('beforeunload', () => {
+    document.getElementById('mobileMenu').classList.remove('open');
+  });
+
+  // PWA-like enhancements
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+
+  // Enhanced form interactions
+  document.addEventListener('DOMContentLoaded', () => {
+    // Animate elements on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animationPlayState = 'running';
+        }
+      });
+    });
+
+    document.querySelectorAll('.trust-badge').forEach(el => {
+      el.style.animation = 'slideUp 0.6s ease-out forwards';
+      el.style.animationDelay = Math.random() * 0.3 + 's';
+      observer.observe(el);
+    });
+  });
+</script>
+</body>
+
+</html>
